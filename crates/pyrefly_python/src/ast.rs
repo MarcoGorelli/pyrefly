@@ -611,7 +611,7 @@ impl Ast {
     /// Same as `body_contains_yield`, but for a single expression. Used to detect
     /// generators when a `yield`/`yield from` is hidden in the statically-dead
     /// branch of a ternary (e.g. `(yield 1) if sys.platform == "win32" else 0`),
-    /// which the binding phase skips traversing when the branch is unreachable.
+    /// which the binding phase skips traversing.
     pub fn expr_contains_yield(expr: &Expr) -> bool {
         let mut finder = YieldFinder { found: false };
         finder.visit_expr(expr);

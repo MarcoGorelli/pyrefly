@@ -274,7 +274,7 @@ pub enum ErrorKind {
     ImplicitlyDefinedAttribute,
     /// A module imports itself through a chain of other first-party modules.
     ImportCycle,
-    /// A block of code that is unreachable in the current type-checking configuration - for
+    /// A block of code that does not run in the current type-checking configuration - for
     /// example, the `else` block following an `if TYPE_CHECKING: ...` block.
     InactiveCode,
     /// Equality or inequality comparison between incompatible types.

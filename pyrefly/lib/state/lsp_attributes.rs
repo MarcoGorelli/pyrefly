@@ -101,7 +101,7 @@ pub(crate) fn expr_matches_name(expr: &Expr, attr_name: &ruff_python_ast::name::
 
 /// Finds the declaration of `attr_name` in the scope that `context` describes. Only the branches
 /// of `if` statements that `sys_info` does not rule out are searched, so a declaration is never
-/// taken from a branch that the checker considers unreachable.
+/// taken from a branch that the checker considers dead.
 pub(crate) fn definition_from_ast(
     ast: &ModModule,
     context: &AttributeContext,
@@ -272,7 +272,7 @@ mod tests {
 
     /// Only the branch selected by the environment is searched, not the first branch in the file.
     #[test]
-    fn test_unreachable_branch_is_skipped() {
+    fn test_inactive_branch_is_skipped() {
         let source = "if sys.version_info >= (3, 99):\n    def f(): \"\"\"Future.\"\"\"\nelse:\n    def f(): \"\"\"Current.\"\"\"\n";
         let context = AttributeContext {
             parent_classes: Vec::new(),
@@ -345,8 +345,8 @@ mod tests {
     }
 
     #[test]
-    fn test_later_unreachable_conditional_does_not_hide_live_definition() {
-        let source = "if sys.version_info >= (3, 8):\n    def f(): \"\"\"Live.\"\"\"\nif sys.version_info >= (3, 99):\n    def f(): \"\"\"Unreachable.\"\"\"\n";
+    fn test_later_inactive_conditional_does_not_hide_live_definition() {
+        let source = "if sys.version_info >= (3, 8):\n    def f(): \"\"\"Live.\"\"\"\nif sys.version_info >= (3, 99):\n    def f(): \"\"\"Inactive.\"\"\"\n";
         let context = AttributeContext {
             parent_classes: Vec::new(),
             kind: AttributeKind::Function,

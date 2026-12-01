@@ -644,8 +644,8 @@ pub enum TerminationKind {
     /// A `return`, `break`, or `continue`.
     Jump,
     /// A statically-failing test, e.g. `assert sys.version_info >= (3, 12)`. It
-    /// raises, but the code after it runs in other environments, so it is not
-    /// unreachable in all cases.
+    /// raises, but the code after it runs in other environments, so that code is
+    /// inactive rather than unreachable.
     StaticTest,
 }
 
@@ -3635,9 +3635,9 @@ impl Scopes {
     /// Snapshot the current flow's termination state, leaving it unchanged. Pass the
     /// result back to [`Self::restore_termination`].
     ///
-    /// Both flags must move together: `is_unreachable_from_static_test` is defined as
-    /// terminated-but-not-definitely-unreachable, so restoring only one of them puts the
-    /// flow in a state that suppresses diagnostics meant for version-gated code.
+    /// Both flags must move together: `is_inactive` is defined as terminated but not
+    /// definitely unreachable, so restoring only one of them can make live code look
+    /// inactive and suppress its diagnostics.
     pub fn save_termination(&self) -> (bool, bool) {
         let flow = &self.current().flow;
         (flow.has_terminated, flow.is_definitely_unreachable)
@@ -3666,11 +3666,11 @@ impl Scopes {
         self.current().flow.is_definitely_unreachable
     }
 
-    /// Check if the current flow is unreachable due to a statically-evaluated test
-    /// (e.g., `if sys.platform != "darwin": return 0` on linux). In this state,
-    /// `has_terminated` is true but `is_definitely_unreachable` is false because the
-    /// code may be reachable in other environments.
-    pub fn is_unreachable_from_static_test(&self) -> bool {
+    /// Check if the current flow is inactive: a test of the environment ended it under the
+    /// configuration being checked (e.g., `if sys.platform != "darwin": return 0` on linux),
+    /// but the code may run in other environments. In this state, `has_terminated` is true
+    /// but `is_definitely_unreachable` is false.
+    pub fn is_inactive(&self) -> bool {
         self.current().flow.has_terminated && !self.current().flow.is_definitely_unreachable
     }
 

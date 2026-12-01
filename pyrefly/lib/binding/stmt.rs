@@ -1569,9 +1569,9 @@ impl<'a> BindingsBuilder<'a> {
                 // being checked, so its body stays ordinary live code: binding it as dead
                 // would silence real diagnostics in it, such as an undefined name.
                 if static_test == Some(false) && test_is_environment_independent {
-                    // Both termination flags must be restored, not just one:
-                    // `is_unreachable_from_static_test` is defined in terms of the pair, and
-                    // a body ending in `return` leaves `has_terminated` set behind it.
+                    // Both termination flags must be restored, not just one: `is_inactive`
+                    // is defined in terms of the pair, and a body ending in `return` leaves
+                    // `has_terminated` set behind it.
                     let termination = self.scopes.save_termination();
                     self.scopes.set_definitely_unreachable(true);
                     let owns_unreachable_suite = !self.in_unreachable_suite;
@@ -1739,7 +1739,7 @@ impl<'a> BindingsBuilder<'a> {
                         )
                     });
                     branch_suites.push(BranchSuite {
-                        range: self.unreachable_body_range(&body),
+                        range: self.dead_body_range(&body),
                         test: this_test,
                     });
                     // An `if` or `elif` suite runs when its own test is true, and an `else`
@@ -2529,7 +2529,7 @@ impl<'a> BindingsBuilder<'a> {
         range: TextRange,
         is_optional_import: bool,
     ) -> Option<ModuleDiagnostic> {
-        if is_directory_import(module_name) || self.scopes.is_unreachable_from_static_test() {
+        if is_directory_import(module_name) || self.scopes.is_inactive() {
             None
         } else {
             Some(ModuleDiagnostic {
@@ -2547,7 +2547,7 @@ impl<'a> BindingsBuilder<'a> {
                 is_optional_import: self.scopes.has_try_fallback(bound_name),
                 is_in_type_checking_block: self.type_checking_depth > 0,
             },
-            is_unreachable: self.scopes.is_unreachable_from_static_test(),
+            is_inactive: self.scopes.is_inactive(),
         }
     }
 
@@ -2592,7 +2592,7 @@ impl<'a> BindingsBuilder<'a> {
                             fallback: None,
                         }))
                     } else {
-                        if !self.scopes.is_unreachable_from_static_test() {
+                        if !self.scopes.is_inactive() {
                             self.error(
                                 x.range,
                                 ErrorKind::MissingModuleAttribute,

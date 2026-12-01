@@ -827,8 +827,8 @@ def f() -> None:
 );
 
 // A statically dead `while` whose body terminates must leave both termination flags as it
-// found them; restoring only one leaves the flow matching `is_unreachable_from_static_test`,
-// which suppresses import diagnostics after the loop.
+// found them; restoring only one leaves the flow matching `is_inactive`, which suppresses
+// import diagnostics after the loop.
 testcase!(
     test_bad_import_after_dead_while_that_returns,
     r#"

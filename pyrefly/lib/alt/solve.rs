@@ -6436,7 +6436,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         // `__init__.py`-defined name and a submodule of the same name
         // exist, Python prefers the submodule).
         if !is_self_import && self.exports.export_exists(m, name) {
-            if self.exports.is_implicit_reexport(m, name) && !fallback.is_unreachable {
+            if self.exports.is_implicit_reexport(m, name) && !fallback.is_inactive {
                 errors
                     .error_builder(
                         fallback.diagnostic.range,
@@ -6456,7 +6456,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             FindingOrError::Finding(finding) => {
                 // The statement's `Binding::Module` reports the parent's error. Suppress
                 // only the same diagnostic kind, not independent submodule failures.
-                if !fallback.is_unreachable
+                if !fallback.is_inactive
                     && let Some(error) = &finding.error
                     && self
                         .exports
@@ -6509,7 +6509,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             FindingOrError::Finding(_) => {}
         }
         if matches!(submodule_error, FindError::MissingImport(..)) {
-            if !fallback.is_unreachable {
+            if !fallback.is_inactive {
                 errors
                     .error_builder(
                         fallback.diagnostic.range,

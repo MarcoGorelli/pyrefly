@@ -1942,7 +1942,7 @@ impl<'a> BindingsBuilder<'a> {
     /// The range to blame when this body turns out to be dead, or `None` when there is nothing to
     /// blame: the body is already inside a reported region, or consists only of leading `yield`s,
     /// which are load-bearing. See `is_empty_generator_yield`.
-    pub fn unreachable_body_range(&self, body: &[Stmt]) -> Option<TextRange> {
+    pub fn dead_body_range(&self, body: &[Stmt]) -> Option<TextRange> {
         if self.in_unreachable_suite {
             return None;
         }
@@ -1952,7 +1952,7 @@ impl<'a> BindingsBuilder<'a> {
     }
 
     pub fn report_unreachable_body(&self, body: &[Stmt]) {
-        if let Some(range) = self.unreachable_body_range(body) {
+        if let Some(range) = self.dead_body_range(body) {
             self.error(
                 range,
                 ErrorKind::Unreachable,
@@ -1964,7 +1964,7 @@ impl<'a> BindingsBuilder<'a> {
     /// Report a body that the configuration rules out by a test of the environment. The body is
     /// not bound, so nothing in it is checked.
     pub fn report_inactive_body(&self, body: &[Stmt]) {
-        if let Some(range) = self.unreachable_body_range(body) {
+        if let Some(range) = self.dead_body_range(body) {
             self.error(
                 range,
                 ErrorKind::InactiveCode,
